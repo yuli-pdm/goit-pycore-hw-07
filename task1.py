@@ -117,11 +117,18 @@ class AddressBook(UserDict):
 
             bday: date = record.birthday.value  # stored as date
             # next birthday in current year
-            next_bday = bday.replace(year=today.year)
+            try:
+                next_bday = bday.replace(year=today.year)
+            except ValueError:
+                # якщо 29.02 у невисокосному році
+                next_bday = date(today.year, 3, 1)
 
             # if already passed this year -> take next year
             if next_bday < today:
-                next_bday = next_bday.replace(year=today.year + 1)
+                try:
+                    next_bday = next_bday.replace(year=today.year + 1)
+                except ValueError:
+                    next_bday = date(today.year + 1, 3, 1)
 
             # check within next 7 days
             if today <= next_bday <= end_date:
